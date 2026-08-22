@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>EduFlex — Control Centralizado</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="eduflex-header">
+    <div class="eduflex-logo">
+      <div class="eduflex-logo-icon"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 14l9-5-9-4-9 4 9 5z"/></svg></div>
+      <text><span>EduFlex</span> • Coordinación</text>
+    </div>
+    <button class="btn-primary" id="logoutBtn" style="width:auto; background:#ef4444;">Cerrar Sesión</button>
+  </header>
+
+  <div class="dashboard-container">
+    <div class="control-box" style="border-color:#a855f7;">
+      <h2 style="font-size:1.15rem; color:#6b21a8; margin:0 0 15px 0;">Registro Central de Alumnos y Docentes</h2>
+      <form id="frmCoordinador" class="auth-form">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:15px;">
+          <div class="field"><label>Nombre Completo</label><input type="text" id="newName" placeholder="Ej: Eduardo Romero" required></div>
+          <div class="field"><label>Nombre de Usuario</label><input type="text" id="newUser" placeholder="Ej: eduardo.docente" required></div>
+          <div class="field"><label>Contraseña</label><input type="password" id="newPass" placeholder="••••••••" required></div>
+          <div class="field"><label>Tipo de Rol</label><select id="newRole"><option value="student">Alumno</option><option value="docente">Docente</option></select></div>
+          <div class="field"><label>Asignatura (Solo Docentes)</label><select id="newMateria"><option value="ninguna">Ninguna</option><option value="matematicas">Matemáticas</option><option value="fisica">Física</option><option value="quimica">Química</option><option value="estadistica">Estadística</option><option value="calculo">Cálculo</option><option value="ingles">Inglés</option><option value="programacion">Lógica de Programación</option></select></div>
+        </div>
+        <button type="submit" class="btn-primary" style="background:#a855f7; width:auto; margin-top:15px; padding:12px 24px;">Ingresar Usuario a la Base de Datos</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const session = sessionStorage.getItem("userSession");
+      if(!session) { window.location.href = "index.html"; return; }
+      
+      document.getElementById("frmCoordinador").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const n = document.getElementById("newName").value.trim();
+        const u = document.getElementById("newUser").value.trim().toLowerCase();
+        const p = document.getElementById("newPass").value;
+        const r = document.getElementById("newRole").value;
+        const m = document.getElementById("newMateria").value;
+
+        let listaUsuarios = JSON.parse(localStorage.getItem("campusVirtualDB")) || [];
+        if (listaUsuarios.some(user => user.user === u)) { alert("El usuario ya existe."); return; }
+
+        const prefijo = r === "student" ? "Alumno: " : "Docente: ";
+        const nombreFinal = prefijo + n;
+
+        listaUsuarios.push({
+          fullName: nombreFinal, user: u, password: p, role: r, materiaAsignada: r === "docente" ? m : "ninguna",
+          materias: {
+            matematicas: { nombre: "Matemáticas", guia: "Disponible", trabajo: "0.0", examen: "0.0", final: "0.0" },
+            fisica: { nombre: "Física", guia: "Disponible", trabajo: "0.0", examen: "0.0", final: "0.0" },
+            quimica: { nombre: "Química", guia: "Disponible", trabajo: "0.0", examen: "0.0", final: "0.0" },
+            estadistica: { nombre: "Estadística", guia: "Disponible", trabajo: "0.0", examen: "0.0", final: "0.0" },
+            calculo: { nombre: "Cálculo", guia: "Disponible", trabajo: "0.0", examen: "0.0", final: "0.0" },
+            ingles: { nombre: "Idioma Extranjero (Inglés)", guia: "Disponible", trabajo: "0.0", examen: "0.0", final: "0.0" },
+            programacion: { nombre: "Lógica de Programación", guia: "Disponible", trabajo: "0.0", examen: "0.0", final: "0.0" }
+          }
+        });
+
+        localStorage.setItem("campusVirtualDB", JSON.stringify(listaUsuarios));
+        alert("Usuario registrado de forma permanente.");
+        document.getElementById("frmCoordinador").reset();
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", () => { sessionStorage.clear(); window.location.href = "index.html"; });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniSalamanca — Sistema de Control Académico</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .dashboard-container { max-width: 1100px; width: 100%; background: #ffffff; border-radius: 12px; box-shadow: var(--shadow-card); padding: 30px; }
+    .dashboard-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-bottom: 25px; }
+    .welcome-title { font-size: 1.6rem; color: #1e293b; font-weight: 600; }
+    .welcome-title span { color: #3b82f6; }
+    .role-badge { background: #3b82f61a; color: #1d4ed8; font-size: 0.75rem; padding: 4px 10px; border-radius: 20px; font-weight: 600; margin-top: 4px; display: inline-block; }
+    
+    .courses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 15px; }
+    .moodle-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; flex-direction: column; }
+    .moodle-card-banner { height: 110px; background: linear-gradient(135deg, #1e293b 0%, #475569 100%); padding: 15px; color: white; font-weight: 600; font-size: 1.05rem; }
+    .moodle-card-banner.active-subject { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important; }
+    .moodle-card-body { padding: 16px; flex-grow: 1; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; color: #475569; }
+    .moodle-item { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed #f1f5f9; }
+    .moodle-item span:last-child { font-weight: 600; color: #1e293b; }
+    .nota-final { font-size: 0.95rem; font-weight: 700 !important; }
+
+    .control-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 20px; margin-bottom: 25px; }
+    .select-wrap { display: flex; gap: 15px; align-items: center; margin-bottom: 15px; flex-wrap: wrap; }
+    select, input { padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.9rem; }
+    
+    .register-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 10px; }
+    .btn-action { background: #3b82f6; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .btn-action:hover { background: #2563eb; }
+  </style>
+</head>
+<body class="auth-page" style="background: #f8fafc;">
+
+  <div class="dashboard-container">
+    <header class="dashboard-header">
+      <div>
+        <h1 class="welcome-title" id="welcomeMessage">¡Hola!</h1>
+        <span class="role-badge" id="roleBadge">Verificando Rol...</span>
+      </div>
+      <button id="logoutBtn" style="background:#fee2e2; color:#ef4444; border:1px solid #fca5a5; padding:8px 16px; border-radius:6px; font-weight:600; cursor:pointer;">Cerrar Sesión</button>
+    </header>
+
+    <!-- 1. VISTA EXCLUSIVA DEL COORDINADOR (REGISTRO CENTRALIZADO) -->
+    <div id="coordinatorView" style="display: none;" class="control-box" style="border-color: #a855f7;">
+      <h2 style="font-size: 1.15rem; color:#6b21a8; margin-bottom: 12px;">Módulo de Registro Central — Solo Coordinadores</h2>
+      <form id="frmCoordinatorRegister">
+        <div class="register-form-grid">
+          <input type="text" id="newName" placeholder="Nombre completo" required>
+          <input type="email" id="newEmail" placeholder="Correo institucional" required>
+          <input type="text" id="newUser" placeholder="Nombre de usuario" required>
+          <input type="password" id="newPass" placeholder="Contraseña de acceso" required>
+          <select id="newRole" required>
+            <option value="student">Rol: Alumno</option>
+            <option value="docente">Rol: Docente</option>
+          </select>
+          <select id="newMateriaAsignada">
+            <option value="ninguna">Asignatura (Solo para Docentes)</option>
+            <option value="matematicas">Matemáticas</option>
+            <option value="fisica">Física</option>
+            <option value="quimica">Química</option>
+            <option value="estadistica">Estadística</option>
+            <option value="calculo">Cálculo</option>
+            <option value="ingles">Inglés</option>
+            <option value="programacion">Lógica de Programación</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-action" style="background: #a855f7; margin-top: 15px;">Registrar Nuevo Usuario en el Sistema</button>
+      </form>
+    </div>
+
+    <!-- 2. VISTA DEL DOCENTE (MANIPULACIÓN CON FILTRO DE ASIGNATURA) -->
+    <div id="teacherView" style="display: none;" class="control-box">
+      <h2 style="font-size: 1.15rem; margin-bottom: 5px; color:#1e293b;">Panel de Calificaciones — Docente</h2>
+      <p id="materiaDocenteInfo" style="font-size: 0.85rem; color:#2563eb; font-weight:600; margin-bottom:15px;"></p>
+      
+      <form id="frmTeacherManipulate">
+        <div class="select-wrap">
+          <div>
+            <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Seleccionar Estudiante:</label>
+            <select id="teacherSelectStudent" style="min-width: 250px;"></select>
+          </div>
+          <div>
+            <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Guía</label>
+            <select id="editGuia">
+              <option value="Disponible">Disponible</option>
+              <option value="Calificada">Calificada</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Nota Trabajos</label>
+            <input type="number" id="editTrabajo" step="0.1" min="0" max="5" required style="width:100px;">
+          </div>
+          <div>
+            <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Nota Parcial/Examen</label>
+            <input type="number" id="editExamen" step="0.1" min="0" max="5" required style="width:100px;">
+          </div>
+          <div style="margin-top: 22px;">
+            <button type="submit" class="btn-action">Guardar Calificación</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- 3. VISTA COMÚN DE ASIGNATURAS (AULA VIRTUAL MOODLE) -->
+    <section>
+      <h2 style="font-size: 1.25rem; color: #1e293b; font-weight: 600; margin-bottom: 15px;" id="gridTitle">Vista general de cursos</h2>
+      <div class="courses-grid" id="moodleCoursesContainer"></div>
+    </section>
+  </div>
+
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

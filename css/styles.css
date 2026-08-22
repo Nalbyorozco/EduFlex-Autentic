@@ -1,0 +1,58 @@
+/* ==========================================================================
+   EduFlex — Sistema de Diseño Premium Integrado (Corregido)
+   ========================================================================== */
+:root {
+  --eduflex-bg: #f8fafc;
+  --eduflex-navbar: #0f172a;
+  --eduflex-surface: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --eduflex-border: #e2e8f0;
+  --eduflex-primary: #2563eb;
+  --eduflex-primary-hover: #1d4ed8;
+  --eduflex-success: #10b981;
+  --eduflex-error: #ef4444;
+  --font-eduflex: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius-eduflex: 6px;
+  --transition-fast: 150ms ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; padding: 0; font-family: var(--font-eduflex); background-color: var(--eduflex-bg); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+input, button, select { font-family: inherit; }
+
+/* Barra Superior Corporativa */
+.eduflex-header { background-color: var(--eduflex-navbar); height: 65px; width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; color: #ffffff; box-shadow: 0 4px 20px rgba(0,0,0,0.15); border-bottom: 1px solid rgba(255,255,255,0.05); }
+.eduflex-logo { display: flex; align-items: center; gap: 12px; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.03em; }
+.eduflex-logo-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%); box-shadow: 0 0 15px rgba(0, 242, 254, 0.45); }
+.eduflex-logo-icon svg { width: 20px; height: 20px; stroke: #ffffff; }
+.eduflex-logo text span { background: linear-gradient(90deg, #00f2fe, #4facfe); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; }
+
+/* Contenedores de Autenticación y Paneles */
+.auth-page { flex-grow: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+.auth-card { width: 100%; max-width: 440px; background-color: var(--eduflex-surface); border: 1px solid var(--eduflex-border); border-radius: var(--radius-eduflex); padding: 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.auth-form { display: flex; flex-direction: column; gap: 18px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 0.85rem; font-weight: 500; }
+.input-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+.input-wrap input, .input-wrap select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: var(--radius-eduflex); font-size: 0.9rem; }
+.input-wrap input:focus, .input-wrap select:focus { outline: none; border-color: var(--eduflex-primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+
+/* Botón de Visibilidad de Clave Corregido */
+.input-wrap.has-toggle input { padding-right: 45px; }
+.toggle-visibility { position: absolute; right: 8px; background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; height: 100%; width: 35px; z-index: 10; }
+
+.btn-primary { width: 100%; padding: 11px 16px; background-color: var(--eduflex-primary); color: #ffffff; border: none; border-radius: var(--radius-eduflex); font-size: 0.9rem; font-weight: 500; cursor: pointer; }
+.btn-primary:hover { background-color: var(--eduflex-primary-hover); }
+
+/* Estructura EduFlex Grid */
+.dashboard-container { max-width: 1100px; width: 100%; background: #ffffff; border-radius: 8px; border: 1px solid var(--eduflex-border); padding: 30px; margin: 30px auto; }
+.dashboard-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-bottom: 25px; }
+.courses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-top: 15px; }
+.eduflex-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+.eduflex-card-banner { height: 90px; padding: 15px; color: white; font-weight: 600; font-size: 1.05rem; background: linear-gradient(135deg, #1e293b 0%, #475569 100%); }
+.eduflex-card-banner.active-subject { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important; }
+.eduflex-card-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; color: #475569; }
+.eduflex-item { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed #f1f5f9; }
+.control-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 20px; margin-bottom: 25px; }
+.eduflex-footer { background-color: #1e293b; color: #94a3b8; padding: 24px; text-align: center; font-size: 0.78rem; margin-top: auto; }

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>EduFlex — Portal del Estudiante</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="eduflex-header">
+    <div class="eduflex-logo">
+      <div class="eduflex-logo-icon"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 14l9-5-9-4-9 4 9 5z"/></svg></div>
+      <text><span>EduFlex</span> • Estudiante</text>
+    </div>
+    <button class="btn-primary" id="logoutBtn" style="width:auto; background:#ef4444;">Cerrar Sesión</button>
+  </header>
+
+  <div class="dashboard-container">
+    <div class="dashboard-header">
+      <div>
+        <h1 class="welcome-title" id="welcomeMessage">¡Hola!</h1>
+        <span class="role-badge">PORTAL ACADÉMICO</span>
+      </div>
+    </div>
+
+    <!-- Módulo de Entrega por Asignatura y Actividad -->
+    <div class="control-box">
+      <h3 style="margin:0 0 12px 0; font-size:1rem;">📤 Zona de Entrega de Trabajos y Talleres</h3>
+      <div style="display:flex; gap:15px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <label style="font-size:0.75rem; font-weight:600; display:block; margin-bottom:4px;">Asignatura:</label>
+          <select id="uploadMateria" style="padding: 8px; border-radius: 4px; border: 1px solid #cbd5e1; font-size: 0.88rem;">
+            <option value="matematicas">Matemáticas</option>
+            <option value="fisica">Física</option>
+            <option value="quimica">Química</option>
+            <option value="estadistica">Estadística</option>
+            <option value="calculo">Cálculo</option>
+            <option value="ingles">Idioma Extranjero (Inglés)</option>
+            <option value="programacion">Lógica de Programación</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.75rem; font-weight:600; display:block; margin-bottom:4px;">Actividad a entregar:</label>
+          <select id="uploadActividad" style="padding: 8px; border-radius: 4px; border: 1px solid #cbd5e1; font-size: 0.88rem;">
+            <option value="Taller 1">Taller Escrito #1</option>
+            <option value="Taller 2">Taller Escrito #2</option>
+            <option value="Guia">Desarrollo de Guía Pedagógica</option>
+            <option value="Examen">Sustentación de Examen Parcial</option>
+          </select>
+        </div>
+        <div style="margin-top: 18px;"><input type="file" id="fileAttachment"></div>
+        <div style="margin-top: 18px;"><button class="btn-primary" id="btnUploadTaller" style="width:auto; padding: 9px 16px;">Montar Taller en EduFlex</button></div>
+      </div>
+    </div>
+
+    <h2 style="font-size:1.2rem; margin-bottom:15px;">Mis Asignaturas Académicas</h2>
+    <div class="courses-grid" id="studentCoursesGrid"></div>
+  </div>
+
+  <!-- Motor Flexible de Visualización del Alumno -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const session = sessionStorage.getItem("userSession");
+      if(!session) { window.location.href = "index.html"; return; }
+      
+      const loggedIn = JSON.parse(session);
+      const listaUsuarios = JSON.parse(localStorage.getItem("campusVirtualDB")) || [];
+      // Buscar siempre los datos más frescos actualizados por el profesor
+      const user = listaUsuarios.find(u => u.user === loggedIn.user) || loggedIn;
+
+      document.getElementById("welcomeMessage").innerHTML = `Bienvenido, <span>${user.fullName}</span>`;
+      const container = document.getElementById("studentCoursesGrid");
+      container.innerHTML = "";
+
+      // Ciclo principal que recorre las materias
+      Object.keys(user.materias || {}).forEach(key => {
+        const m = user.materias[key];
+        
+        // Ciclo interno dinámico que lee y dibuja CUALQUIER nota creada por el docente
+        let renglonesActividades = "";
+        const listaActividades = m.actividades || { "Taller Escrito": m.trabajo || "0.0", "Examen Parcial": m.examen || "0.0" };
+        
+        Object.keys(listaActividades).forEach(actName => {
+          renglonesActividades += `
+            <div class="eduflex-item" style="display:flex; justify-content:space-between; padding: 4px 0; border-bottom: 1px dashed #f1f5f9;">
+              <span>${actName}:</span>
+              <span style="font-weight:600; color:#1e293b;">${listaActividades[actName]}</span>
+            </div>`;
+        });
+
+        // Inyección de la tarjeta estructurada estilo Moodle
+        container.innerHTML += `
+          <div class="eduflex-card" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; overflow:hidden; box-shadow:0 4px 6px -1px rgba(0,0,0,0.05); display:flex; flex-direction:column;">
+            <div class="eduflex-card-banner active-subject" style="height:90px; padding:15px; color:white; font-weight:600; font-size:1.05rem; background:linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">${m.nombre}</div>
+            <div class="eduflex-card-body" style="padding:16px; display:flex; flex-direction:column; gap:8px; font-size:0.88rem; color:#475569;">
+              <div class="eduflex-item" style="display:flex; justify-content:space-between; padding: 4px 0; border-bottom: 1px dashed #f1f5f9;">
+                <span>Guía:</span>
+                <span style="font-weight:600; color:#1e293b;">${m.guia || "Disponible"}</span>
+              </div>
+              
+              <!-- Aquí se inyectan todas las notas de forma dinámica -->
+              ${renglonesActividades}
+              
+              <div class="eduflex-item" style="margin-top:10px; border-top:1px solid #e2e8f0; padding-top:8px; display:flex; justify-content:space-between;">
+                <span style="font-weight:700; color:#1e293b;">Definitiva Promediada:</span>
+                <span style="font-weight:700; color:${parseFloat(m.final)>=3.0?'#10b981':'#ef4444'}">${m.final}</span>
+              </div>
+            </div>
+          </div>`;
+      });
+
+      // Módulo de subida de archivos
+      document.getElementById("btnUploadTaller").addEventListener("click", () => {
+        const matText = document.getElementById("uploadMateria").options[document.getElementById("uploadMateria").selectedIndex].text;
+        const actText = document.getElementById("uploadActividad").value;
+        if (!document.getElementById("fileAttachment").value) { alert("Por favor, seleccione un documento antes de enviar."); return; }
+        alert(`¡ENTREGA EXITOSA EN EDUFLEX!\n\nAsignatura: ${matText}\nActividad: ${actText}\nEstado: Enviado para calificación.`);
+        document.getElementById("fileAttachment").value = "";
+      });
+
+      // Botón Cerrar Sesión
+      document.getElementById("logoutBtn").addEventListener("click", (e) => {
+        e.preventDefault();
+        sessionStorage.clear();
+        window.location.href = "index.html";
+      });
+    });
+  </script>
+</body>
+</html>

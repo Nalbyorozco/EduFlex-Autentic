@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>EduFlex — Campus Virtual</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="eduflex-header">
+    <div class="eduflex-logo">
+      <div class="eduflex-logo-icon">
+        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-4-9 4 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"></path></svg>
+      </div>
+      <text><span>EduFlex</span> • Campus Virtual</text>
+    </div>
+    <div style="font-size: 0.85rem; opacity: 0.85;">Español (es)</div>
+  </header>
+
+  <div class="auth-page">
+    <div class="auth-card">
+      <div style="margin-bottom: 24px;">
+        <h1 style="font-size:1.35rem; margin:0;">Acceso a EduFlex</h1>
+        <p style="font-size:0.88rem; color:var(--text-muted); margin:4px 0 0 0;">Identifíquese con sus credenciales institucionales</p>
+      </div>
+
+      <form class="auth-form" id="loginForm">
+        <div class="field">
+          <label>Nombre de usuario</label>
+          <div class="input-wrap">
+            <input type="text" id="loginUser" placeholder="coordinador, docente o alumno" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Contraseña</label>
+          <div class="input-wrap has-toggle">
+            <input type="password" id="loginPassword" placeholder="••••••••" required>
+            <button type="button" class="toggle-visibility" id="togglePasswordBtn">👁️</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Acceder al Sistema</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="eduflex-footer"><p>© 2026 EduFlex. Servidores de Control Académico Activos.</p></footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!localStorage.getItem("campusVirtualDB")) {
+        const baseInicial = [
+          { fullName: "Coordinador General", user: "coordinador", password: "123", role: "coordinador" },
+          { fullName: "Docente: Física", user: "docente", password: "123", role: "docente", materiaAsignada: "fisica" },
+          { 
+            fullName: "Alumno: Pablo Miguel Sánchez", 
+            user: "alumno", 
+            password: "123", 
+            role: "student", 
+            materias: {
+              matematicas: { nombre: "Matemáticas", guia: "Disponible", trabajo: "4.5", examen: "3.8", final: "4.1" },
+              fisica: { nombre: "Física", guia: "Disponible", trabajo: "0.0", examen: "0.0", final: "0.0" },
+              quimica: { nombre: "Química", guia: "Disponible", trabajo: "3.2", examen: "2.8", final: "3.0" },
+              estadistica: { nombre: "Estadística", guia: "Disponible", trabajo: "4.0", examen: "4.8", final: "4.5" },
+              calculo: { nombre: "Cálculo", guia: "Disponible", trabajo: "3.5", examen: "3.0", final: "3.2" },
+              ingles: { nombre: "Idioma Extranjero (Inglés)", guia: "Disponible", trabajo: "4.8", examen: "4.6", final: "4.7" },
+              programacion: { nombre: "Lógica de Programación", guia: "Disponible", trabajo: "5.0", examen: "5.0", final: "5.0" }
+            }
+          }
+        ];
+        localStorage.setItem("campusVirtualDB", JSON.stringify(baseInicial));
+      }
+
+      const toggleBtn = document.getElementById("togglePasswordBtn");
+      const passInput = document.getElementById("loginPassword");
+      
+      toggleBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        const isPass = passInput.type === "password";
+        passInput.type = isPass ? "text" : "password";
+        toggleBtn.innerText = isPass ? "🙈" : "👁️";
+      });
+
+      const loginForm = document.getElementById("loginForm");
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const usernameInput = document.getElementById("loginUser").value.trim().toLowerCase();
+        const passwordInput = passInput.value;
+        const listaUsuarios = JSON.parse(localStorage.getItem("campusVirtualDB"));
+        const usuarioEncontrado = listaUsuarios.find(u => u.user === usernameInput && u.password === passwordInput);
+
+        if (usuarioEncontrado) {
+          sessionStorage.setItem("userSession", JSON.stringify(usuarioEncontrado));
+          if (usuarioEncontrado.role === "coordinador") window.location.href = "coordinador.html";
+          else if (usuarioEncontrado.role === "docente") window.location.href = "docente.html";
+          else if (usuarioEncontrado.role === "student") window.location.href = "alumno.html";
+        } else {
+          alert("Nombre de usuario o contraseña incorrectos.");
+        }
+      });
+    });
+  </script>
+</body>
+</html>
